@@ -34,3 +34,14 @@ Visit `http://localhost:3000` for the storefront and `http://localhost:3000/admi
 
 1. Create a Supabase project and run `supabase/schema.sql` in the SQL Editor.
 2. Copy `.env.example` to `.env.local` and supply `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `ADMIN_SESSION_SECRET`.
+
+## Deploy to Render
+
+This repository includes a `render.yaml` Blueprint and `.node-version` (`24.14.0`) for one-click deployment on Render:
+
+- **One-Click Blueprint URL**: https://render.com/deploy?repo=https://github.com/rajhegadkar/real-estate-web-crm
+- Or create a **New Web Service** in the Render Dashboard connected to `rajhegadkar/real-estate-web-crm` with:
+  - **Build Command**: `npm ci && npm run build`
+  - **Start Command**: `npm run start`
+  - **Environment**: `NODE_VERSION=24.14.0`, `NODE_ENV=production`, `ADMIN_SESSION_SECRET` (auto-generated)
+  - Optional: Attach a Render Persistent Disk and set `DATA_DIR=/var/data` (or configure Supabase environment variables) to persist SQLite data across redeploys.

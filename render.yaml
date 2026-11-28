@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: real-estate-web-crm
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true
