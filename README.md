@@ -37,11 +37,11 @@ Visit `http://localhost:3000` for the storefront and `http://localhost:3000/admi
 
 ## Deploy to Render
 
-This repository includes a `render.yaml` Blueprint and `.node-version` (`24.14.0`) for one-click deployment on Render:
+This repository includes a `render.yaml` Blueprint and `.node-version` (`24`) for one-click deployment on Render:
 
 - **One-Click Blueprint URL**: https://render.com/deploy?repo=https://github.com/rajhegadkar/real-estate-web-crm
 - Or create a **New Web Service** in the Render Dashboard connected to `rajhegadkar/real-estate-web-crm` with:
-  - **Build Command**: `npm ci && npm run build`
+  - **Build Command**: `npm ci --include=dev && npm run build`
   - **Start Command**: `npm run start`
-  - **Environment**: `NODE_VERSION=24.14.0`, `NODE_ENV=production`, `ADMIN_SESSION_SECRET` (auto-generated)
+  - **Environment**: `NODE_VERSION=24`, `ADMIN_SESSION_SECRET` (auto-generated; note Render sets `NODE_ENV=production` automatically at runtime without breaking `devDependencies` during build)
   - Optional: Attach a Render Persistent Disk and set `DATA_DIR=/var/data` (or configure Supabase environment variables) to persist SQLite data across redeploys.

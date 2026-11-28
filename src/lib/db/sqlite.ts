@@ -27,6 +27,7 @@ export function toPlainRows<T = Record<string, unknown>>(rows: unknown[]): T[] {
 
 function createSchema(db: DatabaseSyncType) {
   db.exec(`
+    PRAGMA busy_timeout = 5000;
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;
 
@@ -186,12 +187,15 @@ function createSchema(db: DatabaseSyncType) {
 }
 
 function seedDatabase(db: DatabaseSyncType) {
-  const existingAdmin = db.prepare("SELECT COUNT(*) as count FROM admin_users").get() as {
-    count: number;
-  };
-  if (existingAdmin && existingAdmin.count > 0) {
-    return;
-  }
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const existingAdmin = db.prepare("SELECT COUNT(*) as count FROM admin_users").get() as {
+      count: number;
+    };
+    if (existingAdmin && existingAdmin.count > 0) {
+      db.exec("COMMIT");
+      return;
+    }
 
   const now = new Date();
   const nowIso = now.toISOString();
@@ -423,15 +427,20 @@ function seedDatabase(db: DatabaseSyncType) {
       dt
     );
   });
+  db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
 }
 
 export function getSqliteDb(): DatabaseSyncType {
   if (globalThis.__aureliaSqliteDb) {
     return globalThis.__aureliaSqliteDb;
   }
-  const dataDir = process.env.DATA_DIR || path.join(process.cwd(), "data");
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  const dataDir = process.env.DATA_DIR || path.join(/*turbopackIgnore: true*/ process.cwd(), "data");
+  if (!fs.existsSync(/*turbopackIgnore: true*/ dataDir)) {
+    fs.mkdirSync(/*turbopackIgnore: true*/ dataDir, { recursive: true });
   }
   const dbPath = path.join(dataDir, "aurelia.db");
   const sqliteMod = process.getBuiltinModule("node:sqlite") as
