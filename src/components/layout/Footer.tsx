@@ -139,6 +139,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/properties?listingType=Rent" className="transition hover:text-[#C5A059]">
+                  Rentals &amp; Commercial Leases
+                </Link>
+              </li>
+              <li>
                 <Link href="/favourites" className="transition hover:text-[#C5A059]">
                   My Shortlisted Properties
                 </Link>
@@ -150,7 +155,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/admin" className="transition hover:text-[#C5A059]">
-                  Broker CRM & Admin Login
+                  CRM Login
                 </Link>
               </li>
             </ul>

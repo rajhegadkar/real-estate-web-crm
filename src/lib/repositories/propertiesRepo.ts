@@ -167,8 +167,13 @@ export function listProperties(params: PropertyFilterParams = {}) {
     args.push(q, q, q, q, q);
   }
   if (params.category && params.category !== "All") {
-    where.push("category = ?");
-    args.push(params.category);
+    if (params.category === "Rental Properties") {
+      where.push("(category = ? OR listing_type = 'Rent')");
+      args.push(params.category);
+    } else {
+      where.push("category = ?");
+      args.push(params.category);
+    }
   }
   if (params.city && params.city !== "All") {
     where.push("LOWER(city) = LOWER(?)");
@@ -285,6 +290,14 @@ export function getPropertyFacets() {
   const categoryCounts: Record<string, number> = {};
   for (const row of categoryCountsRaw) {
     categoryCounts[row.category] = Number(row.count);
+  }
+  const rentalCountRow = db
+    .prepare(
+      "SELECT COUNT(*) as count FROM properties WHERE is_published = 1 AND (category = 'Rental Properties' OR listing_type = 'Rent')"
+    )
+    .get() as { count: number };
+  if (rentalCountRow) {
+    categoryCounts["Rental Properties"] = Number(rentalCountRow.count);
   }
 
   return { cities, categoryCounts };

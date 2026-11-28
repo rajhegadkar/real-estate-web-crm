@@ -146,8 +146,16 @@ export function CatalogueClient({
     if (qs === lastQsRef.current) return;
     lastQsRef.current = qs;
 
+    const controller = new AbortController();
     let active = true;
-    fetch(`/api/properties?${qs}`, { cache: "no-store" })
+    Promise.resolve()
+      .then(() => {
+        if (active) setLoading(true);
+        return fetch(`/api/properties?${qs}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+      })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!active || !d) return;
@@ -168,10 +176,14 @@ export function CatalogueClient({
         setItems(d.items || []);
         setTotal(d.total || 0);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
     return () => {
       active = false;
+      controller.abort();
     };
   }, [sp]);
 
@@ -210,6 +222,40 @@ export function CatalogueClient({
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
+  const isRentalsView = listingType === "Rent" || category === "Rental Properties";
+  const isFeaturedView = featuredOnly && !isRentalsView;
+
+  const heroEyebrow = isRentalsView
+    ? "Managed Leases & Rentals"
+    : isFeaturedView
+    ? "Featured Signature Mandates"
+    : "Curated Portfolio Catalogue";
+
+  const heroTitle = isRentalsView
+    ? "Rental Properties & Commercial Leases"
+    : isFeaturedView
+    ? "Featured Luxury Residences & Mandates"
+    : "Properties & Investment Mandates";
+
+  const heroSubtitle = isRentalsView
+    ? "Verified furnished flats, diplomatic homes, turnkey IT offices, and retail spaces — backed by online rent agreements and police verification."
+    : isFeaturedView
+    ? "Hand-selected flagship 2–4 BHK residences, corner row houses, villas, and prime commercial offices across Punawale, Wakad & Pune."
+    : "Filter across 1–4 BHK apartments, row houses, private villas, Grade-A office suites, commercial shops, NA plots, and managed rentals.";
+
+  const budgetPresetValue = (() => {
+    const matchedIdx = BUDGET_OPTIONS.findIndex(
+      (opt, idx) =>
+        idx > 0 &&
+        opt.min === minPrice &&
+        opt.max === maxPrice &&
+        (!opt.listingType || opt.listingType === listingType || listingType === "All")
+    );
+    if (matchedIdx > 0) return String(matchedIdx);
+    if (!minPrice && !maxPrice) return "0";
+    return "custom";
+  })();
+
   return (
     <div className="min-h-screen bg-[#FAF8F5]">
       <Navbar />
@@ -219,16 +265,15 @@ export function CatalogueClient({
         <section className="border-b border-[#E8DFD1] bg-[#0D0D0F] py-14 text-white">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="text-xs font-semibold tracking-[0.22em] text-[#C5A059] uppercase">
-              Curated Portfolio Catalogue
+              {heroEyebrow}
             </span>
             <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
                 <h1 className="font-serif text-3xl font-semibold text-white sm:text-5xl">
-                  Properties &amp; Investment Mandates
+                  {heroTitle}
                 </h1>
                 <p className="mt-2 max-w-2xl text-sm text-white/70">
-                  Filter across 1–4 BHK apartments, row houses, private villas, Grade-A
-                  office suites, commercial shops, NA plots, and managed rentals.
+                  {heroSubtitle}
                 </p>
               </div>
               <div className="rounded-xl border border-[#C5A059]/30 bg-white/5 px-4 py-2.5 text-xs">
@@ -245,8 +290,19 @@ export function CatalogueClient({
                   key={cat}
                   type="button"
                   onClick={() => {
+                    const nextListingType =
+                      cat === "Rental Properties" && listingType === "Sale"
+                        ? "All"
+                        : listingType;
                     setCategory(cat);
-                    fetchProperties({ category: cat, page: 1 });
+                    if (nextListingType !== listingType) {
+                      setListingType(nextListingType);
+                    }
+                    fetchProperties({
+                      category: cat,
+                      listingType: nextListingType,
+                      page: 1,
+                    });
                   }}
                   className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition ${
                     category === cat
@@ -406,16 +462,26 @@ export function CatalogueClient({
                         Budget Preset
                       </label>
                       <select
+                        value={budgetPresetValue}
                         onChange={(e) => {
                           const opt = BUDGET_OPTIONS[Number(e.target.value)];
                           if (opt) {
                             setMinPrice(opt.min);
                             setMaxPrice(opt.max);
-                            if (opt.listingType) setListingType(opt.listingType);
+                            if (opt.listingType) {
+                              setListingType(opt.listingType);
+                            } else if (e.target.value === "0") {
+                              setListingType("All");
+                            }
                           }
                         }}
                         className="w-full rounded-xl border border-[#DFD5C5] bg-[#FAF8F5] px-3 py-2 text-xs font-medium outline-none focus:border-[#C5A059]"
                       >
+                        {budgetPresetValue === "custom" && (
+                          <option value="custom" disabled>
+                            Custom Price Range
+                          </option>
+                        )}
                         {BUDGET_OPTIONS.map((b, idx) => (
                           <option key={b.label} value={String(idx)}>
                             {b.label}

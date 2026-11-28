@@ -784,6 +784,7 @@ export function PropertyDetailsClient({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onClick={() => setLightboxOpen(false)}
             className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0D0D0F]/95 p-4 backdrop-blur-md"
           >
             <button
@@ -794,7 +795,10 @@ export function PropertyDetailsClient({
             >
               <X className="h-5 w-5" />
             </button>
-            <div className="relative max-h-[85vh] max-w-5xl">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[85vh] max-w-5xl"
+            >
               <img
                 src={images[activeImgIdx]?.image_url}
                 alt={images[activeImgIdx]?.caption || property.title}

@@ -66,7 +66,7 @@ export const SEED_CATEGORIES_CONFIG: CategoryConfigItem[] = [
     name: "Villas and Bungalows",
     slug: "villas-and-bungalows",
     description: "Private gated courtyard villas, bungalows & weekend estates around Pune.",
-    image_url: "/images/properties/villa-exterior.png".replace(".png", ".jpg"),
+    image_url: "/images/properties/villa-exterior.jpg",
     enabled: true,
   },
   {
